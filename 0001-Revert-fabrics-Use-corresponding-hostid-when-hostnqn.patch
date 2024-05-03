@@ -1,0 +1,19 @@
+diff -up nvme-cli-2.9.1/fabrics.c.bak nvme-cli-2.9.1/fabrics.c
+--- nvme-cli-2.9.1/fabrics.c.bak	2024-05-03 16:03:42.000000000 +0200
++++ nvme-cli-2.9.1/fabrics.c	2024-05-03 18:26:34.915157152 +0200
+@@ -643,6 +643,7 @@ char *nvmf_hostid_from_hostnqn(const cha
+ 
+ void nvmf_check_hostid_and_hostnqn(const char *hostid, const char *hostnqn, unsigned int verbose)
+ {
++#if 0
+ 	_cleanup_free_ char *hostid_from_file = NULL;
+ 	_cleanup_free_ char *hostid_from_hostnqn = NULL;
+ 
+@@ -665,6 +666,7 @@ void nvmf_check_hostid_and_hostnqn(const
+ 			fprintf(stderr,
+ 				"warning: use hostid which does not match uuid in hostnqn\n");
+ 	}
++#endif
+ }
+ 
+ int nvmf_discover(const char *desc, int argc, char **argv, bool connect)

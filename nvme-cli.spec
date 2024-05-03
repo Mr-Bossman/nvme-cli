@@ -10,6 +10,8 @@ License:        GPL-2.0-only
 URL:            https://github.com/linux-nvme/nvme-cli
 Source0:        %{url}/archive/v%{version_no_tilde}/%{name}-%{version_no_tilde}.tar.gz
 
+Patch0:         0001-Revert-fabrics-Use-corresponding-hostid-when-hostnqn.patch
+
 BuildRequires:  meson >= 0.50.0
 BuildRequires:  gcc gcc-c++
 BuildRequires:  systemd-devel
@@ -45,13 +47,6 @@ nvme-cli provides NVM-Express user space tooling for Linux.
 %meson_install
 %{__install} -pm 644 README.md %{buildroot}%{_pkgdocdir}
 
-# hostid and hostnqn are supposed to be unique per machine.  We obviously
-# can't package them.
-# nvme-stas ships the stas-config@.service that will take care
-# of generating these files if missing. See rhbz 2065886#c19
-rm -f %{buildroot}%{_sysconfdir}/nvme/hostid
-rm -f %{buildroot}%{_sysconfdir}/nvme/hostnqn
-
 # Do not install the dracut rule yet.  See rhbz 1742764
 rm -f %{buildroot}/usr/lib/dracut/dracut.conf.d/70-nvmf-autoconnect.conf
 
@@ -80,6 +75,23 @@ rm -rf %{buildroot}%{_pkgdocdir}/nvme
 # Do not install the dracut rule yet.  See rhbz 1742764
 # /usr/lib/dracut/dracut.conf.d/70-nvmf-autoconnect.conf
 
+%post
+if [ $1 -eq 1 ] || [ $1 -eq 2 ]; then
+        if [ ! -s %{_sysconfdir}/nvme/hostnqn ]; then
+            echo $(nvme gen-hostnqn) > %{_sysconfdir}/nvme/hostnqn
+        fi
+        if [ ! -s %{_sysconfdir}/nvme/hostid ]; then
+            echo $(nvme show-hostnqn | sed 's/^.*uuid://') > %{_sysconfdir}/nvme/hostid
+        fi
+
+    # apply udev and systemd changes that we did
+    if [ $1 -eq 1 ]; then
+        systemctl enable nvmefc-boot-connections
+    fi
+    systemctl daemon-reload
+    udevadm control --reload-rules && udevadm trigger
+    exit 0
+fi
 
 %changelog
 * Fri May 03 2024 Tomas Bzatek <tbzatek@redhat.com> - 2.9.1-1
