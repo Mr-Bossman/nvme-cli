@@ -3,7 +3,7 @@
 
 Name:           nvme-cli
 Version:        2.9.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        NVMe management command line interface
 
 License:        GPL-2.0-only
@@ -98,6 +98,9 @@ if [ $1 -eq 1 ] || [ $1 -eq 2 ]; then
 fi
 
 %changelog
+* Mon Jun 24 2024 Troy Dawson <tdawson@redhat.com> - 2.9.1-2
+- Bump release for June 2024 mass rebuild
+
 * Fri May 03 2024 Tomas Bzatek <tbzatek@redhat.com> - 2.9.1-1
 - Update to 2.9.1
 - Install custom nvmf-connect-nbft.sh NetworkManager hook
