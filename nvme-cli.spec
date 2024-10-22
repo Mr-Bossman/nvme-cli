@@ -4,8 +4,8 @@
 %global nmlibdir %{_prefix}/lib/NetworkManager
 
 Name:           nvme-cli
-Version:        2.9.1
-Release:        4%{?dist}
+Version:        2.10.2
+Release:        1%{?dist}
 Summary:        NVMe management command line interface
 
 License:        GPL-2.0-only
@@ -13,10 +13,6 @@ URL:            https://github.com/linux-nvme/nvme-cli
 Source0:        %{url}/archive/v%{version_no_tilde}/%{name}-%{version_no_tilde}.tar.gz
 Source1:        99-nvme-nbft-connect.sh
 Source2:        99-nvme-nbft-no-ignore-carrier.conf
-
-Patch0:         0001-Revert-fabrics-Use-corresponding-hostid-when-hostnqn.patch
-Patch1:         nvme-cli-2.10-nbft-discovery.patch
-Patch2:         add-missing-include.patch
 
 BuildRequires:  meson >= 0.50.0
 BuildRequires:  gcc gcc-c++
@@ -28,7 +24,7 @@ BuildRequires:  openssl-devel
 BuildRequires:  kernel-headers
 %endif
 
-BuildRequires:  libnvme-devel >= 1.9-4
+BuildRequires:  libnvme-devel >= 1.10-1
 BuildRequires:  json-c-devel >= 0.13
 
 BuildRequires:  asciidoc
@@ -106,6 +102,9 @@ if [ $1 -eq 1 ] || [ $1 -eq 2 ]; then
 fi
 
 %changelog
+* Tue Oct 22 2024 Maurizio Lombardi <mlombard@redhat.com> - 2.10.2-1
+- Update to version v2.10.2 (RHEL-63709)
+
 * Thu Aug 22 2024 Tomas Bzatek <tbzatek@redhat.com> - 2.9.1-4
 - Install NetworkManager override for nbft interfaces
 - Rename reconnect NetworkManager hook to 99-nvme-nbft-connect.sh
