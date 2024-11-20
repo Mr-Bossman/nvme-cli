@@ -5,7 +5,7 @@
 
 Name:           nvme-cli
 Version:        2.11
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        NVMe management command line interface
 
 License:        GPL-2.0-only
@@ -103,6 +103,9 @@ if [ $1 -eq 1 ] || [ $1 -eq 2 ]; then
 fi
 
 %changelog
+* Wed Nov 20 2024 Maurizio Lombardi <mlombard@redhat.com> - 2.11-2
+- Rebuild for RHEL-68310
+
 * Wed Nov 20 2024 Maurizio Lombardi <mlombard@redhat.com> - 2.11-1
 - Update to version v2.11 (RHEL-68310)
 
