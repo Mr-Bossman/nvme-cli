@@ -4,7 +4,7 @@
 %global nmlibdir %{_prefix}/lib/NetworkManager
 
 Name:           nvme-cli
-Version:        2.10.2
+Version:        2.11
 Release:        1%{?dist}
 Summary:        NVMe management command line interface
 
@@ -24,7 +24,7 @@ BuildRequires:  openssl-devel
 BuildRequires:  kernel-headers
 %endif
 
-BuildRequires:  libnvme-devel >= 1.10-1
+BuildRequires:  libnvme-devel >= 1.11-1
 BuildRequires:  json-c-devel >= 0.13
 
 BuildRequires:  asciidoc
@@ -77,6 +77,7 @@ rm -rf %{buildroot}%{_pkgdocdir}/nvme
 %{_unitdir}/nvmf-connect-nbft.service
 %{_udevrulesdir}/65-persistent-net-nbft.rules
 %{_udevrulesdir}/70-nvmf-autoconnect.rules
+%{_udevrulesdir}/70-nvmf-keys.rules
 %{_udevrulesdir}/71-nvmf-netapp.rules
 # Do not install the dracut rule yet.  See rhbz 1742764
 # /usr/lib/dracut/dracut.conf.d/70-nvmf-autoconnect.conf
@@ -102,6 +103,9 @@ if [ $1 -eq 1 ] || [ $1 -eq 2 ]; then
 fi
 
 %changelog
+* Wed Nov 20 2024 Maurizio Lombardi <mlombard@redhat.com> - 2.11-1
+- Update to version v2.11 (RHEL-68310)
+
 * Tue Oct 22 2024 Maurizio Lombardi <mlombard@redhat.com> - 2.10.2-1
 - Update to version v2.10.2 (RHEL-63709)
 
