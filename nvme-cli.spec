@@ -5,7 +5,7 @@
 
 Name:           nvme-cli
 Version:        2.11
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        NVMe management command line interface
 
 License:        GPL-2.0-only
@@ -20,9 +20,7 @@ BuildRequires:  systemd-devel
 BuildRequires:  systemd-rpm-macros
 BuildRequires:  zlib-devel
 BuildRequires:  openssl-devel
-%if (0%{?rhel} == 0) || (0%{?rhel} > 9)
-BuildRequires:  kernel-headers
-%endif
+BuildRequires:  kernel-headers >= 6.12.0-37
 
 BuildRequires:  libnvme-devel >= 1.11-1
 BuildRequires:  json-c-devel >= 0.13
@@ -85,6 +83,9 @@ rm -rf %{buildroot}%{_pkgdocdir}/nvme
 %{nmlibdir}/conf.d/99-nvme-nbft-no-ignore-carrier.conf
 
 %changelog
+* Fri Jan 24 2025 Maurizio Lombardi <mlombard@redhat.com> - 2.11-4
+- Add kernel-headers to BuildRequires (RHEL-70857)
+
 * Mon Dec 02 2024 Maurizio Lombardi <mlombard@redhat.com> - 2.11-3
 - Remove the post script (RHEL-68495)
 
