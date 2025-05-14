@@ -4,8 +4,8 @@
 %global nmlibdir %{_prefix}/lib/NetworkManager
 
 Name:           nvme-cli
-Version:        2.11
-Release:        5%{?dist}
+Version:        2.13
+Release:        1%{?dist}
 Summary:        NVMe management command line interface
 
 License:        GPL-2.0-only
@@ -14,7 +14,7 @@ Source0:        %{url}/archive/v%{version_no_tilde}/%{name}-%{version_no_tilde}.
 Source1:        99-nvme-nbft-connect.sh
 Source2:        99-nvme-nbft-no-ignore-carrier.conf
 
-BuildRequires:  meson >= 0.50.0
+BuildRequires:  meson >= 0.53
 BuildRequires:  gcc gcc-c++
 BuildRequires:  systemd-devel
 BuildRequires:  systemd-rpm-macros
@@ -22,8 +22,8 @@ BuildRequires:  zlib-devel
 BuildRequires:  openssl-devel
 BuildRequires:  kernel-headers >= 6.12.0-37
 
-BuildRequires:  libnvme-devel >= 1.11-1
-BuildRequires:  json-c-devel >= 0.13
+BuildRequires:  libnvme-devel >= 1.13-1
+BuildRequires:  json-c-devel >= 0.14
 
 BuildRequires:  asciidoc
 BuildRequires:  xmlto
@@ -107,6 +107,9 @@ fi
 %systemd_postun nvmf-connect-nbft.service
 
 %changelog
+* Wed May 14 2025 Maurizio Lombardi <mlombard@redhat.com> - 2.13-1
+- Update to version 2.13
+
 * Thu Jan 30 2025 Maurizio Lombardi <mlombard@redhat.com> - 2.11-5
 - Partially restore the post install script (RHEL-78043)
 
