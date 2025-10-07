@@ -5,7 +5,7 @@
 
 Name:           nvme-cli
 Version:        2.15
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        NVMe management command line interface
 
 License:        GPL-2.0-only
@@ -111,6 +111,9 @@ fi
 %systemd_postun nvmf-connect-nbft.service
 
 %changelog
+* Tue Oct 07 2025 Maurizio Lombardi <mlombard@redhat.com> - 2.15-2
+- Rebase to latest version
+
 * Mon Jun 23 2025 Maurizio Lombardi <mlombard@redhat.com> - 2.13-2
 - Disable PDC at compile time (RHEL-97516)
 
