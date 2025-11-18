@@ -4,8 +4,8 @@
 %global nmlibdir %{_prefix}/lib/NetworkManager
 
 Name:           nvme-cli
-Version:        2.15
-Release:        2%{?dist}
+Version:        2.16
+Release:        1%{?dist}
 Summary:        NVMe management command line interface
 
 License:        GPL-2.0-only
@@ -13,8 +13,6 @@ URL:            https://github.com/linux-nvme/nvme-cli
 Source0:        %{url}/archive/v%{version_no_tilde}/%{name}-%{version_no_tilde}.tar.gz
 Source1:        99-nvme-nbft-connect.sh
 Source2:        99-nvme-nbft-no-ignore-carrier.conf
-Patch0:         0001-nvme-list-make-verbose-JSON-output-backward-compatib.patch
-Patch1:         0002-nvme-Fix-get-feature-on-big-endian-systems.patch
 
 BuildRequires:  meson >= 0.53
 BuildRequires:  gcc gcc-c++
@@ -24,7 +22,7 @@ BuildRequires:  zlib-devel
 BuildRequires:  openssl-devel
 BuildRequires:  kernel-headers >= 6.12.0-37
 
-BuildRequires:  libnvme-devel >= 1.15-1
+BuildRequires:  libnvme-devel >= 1.16-1
 BuildRequires:  json-c-devel >= 0.14
 
 BuildRequires:  asciidoc
@@ -79,7 +77,7 @@ rm -rf %{buildroot}%{_pkgdocdir}/nvme
 %{_udevrulesdir}/70-nvmf-autoconnect.rules
 %{_udevrulesdir}/70-nvmf-keys.rules
 %{_udevrulesdir}/71-nvmf-netapp.rules
-%{_udevrulesdir}/71-nvme-hpe.rules
+%{_udevrulesdir}/71-nvmf-hpe.rules
 %{_udevrulesdir}/71-nvmf-vastdata.rules
 # Do not install the dracut rule yet.  See rhbz 1742764
 # /usr/lib/dracut/dracut.conf.d/70-nvmf-autoconnect.conf
@@ -111,6 +109,9 @@ fi
 %systemd_postun nvmf-connect-nbft.service
 
 %changelog
+* Tue Nov 18 2025 Maurizio Lombardi <mlombard@redhat.com> - 2.16-1
+- Rebase to new version 2.16
+
 * Tue Oct 07 2025 Maurizio Lombardi <mlombard@redhat.com> - 2.15-2
 - Rebase to latest version
 
