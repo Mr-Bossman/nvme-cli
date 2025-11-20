@@ -2,3 +2,4 @@
 product_versions:
   - rhel-10
 decision_context: osci_compose_gate
+rules: []
