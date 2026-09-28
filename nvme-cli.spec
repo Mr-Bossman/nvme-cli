@@ -5,7 +5,7 @@
 
 Name:           nvme-cli
 Version:        2.16
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        NVMe management command line interface
 
 License:        GPL-2.0-only
@@ -13,6 +13,8 @@ URL:            https://github.com/linux-nvme/nvme-cli
 Source0:        %{url}/archive/v%{version_no_tilde}/%{name}-%{version_no_tilde}.tar.gz
 Source1:        99-nvme-nbft-connect.sh
 Source2:        99-nvme-nbft-no-ignore-carrier.conf
+
+Patch1:         0001-Backport-resv-plugin-size-the-resv-report-from-the-r.patch
 
 BuildRequires:  meson >= 0.53
 BuildRequires:  gcc gcc-c++
@@ -109,6 +111,9 @@ fi
 %systemd_postun nvmf-connect-nbft.service
 
 %changelog
+* Mon Sep 28 2026 Jesse Taube <jtaubepe@redhat.com> - 2.16-3
+- Fix nvme resv report missing registrations
+
 * Wed Nov 19 2025 Maurizio Lombardi <mlombard@redhat.com> - 2.16-2
 - Fix gating tests for RHEL-129230
 
