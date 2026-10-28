@@ -5,7 +5,7 @@
 
 Name:           nvme-cli
 Version:        2.16
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        NVMe management command line interface
 
 License:        GPL-2.0-only
@@ -15,12 +15,15 @@ Source1:        99-nvme-nbft-connect.sh
 Source2:        99-nvme-nbft-no-ignore-carrier.conf
 
 Patch1:         0001-Backport-resv-plugin-size-the-resv-report-from-the-r.patch
+Patch2:         0002-Add-nvme_fabrics-module-loading-function.patch
+Patch3:         0003-fabrics-load-fabrics-module-after-parsing-args.patch
 
 BuildRequires:  meson >= 0.53
 BuildRequires:  gcc gcc-c++
 BuildRequires:  systemd-devel
 BuildRequires:  systemd-rpm-macros
 BuildRequires:  zlib-devel
+BuildRequires:  kmod-devel >= 28
 BuildRequires:  openssl-devel
 BuildRequires:  kernel-headers >= 6.12.0-37
 
@@ -41,7 +44,7 @@ nvme-cli provides NVM-Express user space tooling for Linux.
 
 
 %build
-%meson -Dudevrulesdir=%{_udevrulesdir} -Dsystemddir=%{_unitdir} -Dpdc-enabled=false -Ddocs=all -Ddocs-build=true -Dhtmldir=%{_pkgdocdir}
+%meson -Dlibkmod=enabled -Dudevrulesdir=%{_udevrulesdir} -Dsystemddir=%{_unitdir} -Dpdc-enabled=false -Ddocs=all -Ddocs-build=true -Dhtmldir=%{_pkgdocdir}
 %meson_build
 
 
@@ -111,6 +114,9 @@ fi
 %systemd_postun nvmf-connect-nbft.service
 
 %changelog
+* Wed Oct 28 2026 Utkarsh Singh <utsingh@redhat.com> - 2.16-4
+- Add automatic loading of the nvme_fabrics module for connect and discover commands (RHEL-169871)
+
 * Mon Sep 28 2026 Jesse Taube <jtaubepe@redhat.com> - 2.16-3
 - Fix nvme resv report missing registrations
 

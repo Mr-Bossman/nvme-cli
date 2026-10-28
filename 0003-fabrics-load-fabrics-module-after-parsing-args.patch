@@ -1,0 +1,57 @@
+From 0dc00df3c5d0fad80d08c6b349d366b9a20ac562 Mon Sep 17 00:00:00 2001
+From: Utkarsh Singh <utsingh@redhat.com>
+Date: Wed, 28 Oct 2026 16:42:55 +0530
+Subject: [PATCH 3/3] fabrics: load fabrics module after parsing args
+
+Defer load_nvme_fabrics_module() until after argconfig_parse() in
+fabrics_discovery() and fabrics_connect().
+
+Signed-off-by: Jim Munn <jlmunn@micron.com>
+(cherry picked from commit 3be9638eb2a688014b8c943f5493a09b42a4b0b9)
+
+Backport note: the functions are named nvmf_discover() and nvmf_connect()
+in this tree; upstream renamed them to fabrics_discovery() and
+fabrics_connect().
+
+Signed-off-by: Utkarsh Singh <utsingh@redhat.com>
+---
+ fabrics.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/fabrics.c b/fabrics.c
+index 215d040fa..56b96ddeb 100644
+--- a/fabrics.c
++++ b/fabrics.c
+@@ -795,12 +795,12 @@ int nvmf_discover(const char *desc, int argc, char **argv, bool connect)
+ 
+ 	nvmf_default_config(&cfg);
+ 
+-	load_nvme_fabrics_module();
+-
+ 	ret = argconfig_parse(argc, argv, desc, opts);
+ 	if (ret)
+ 		return ret;
+ 
++	load_nvme_fabrics_module();
++
+ 	ret = validate_output_format(format, &flags);
+ 	if (ret < 0) {
+ 		nvme_show_error("Invalid output format");
+@@ -1073,12 +1073,12 @@ int nvmf_connect(const char *desc, int argc, char **argv)
+ 
+ 	nvmf_default_config(&cfg);
+ 
+-	load_nvme_fabrics_module();
+-
+ 	ret = argconfig_parse(argc, argv, desc, opts);
+ 	if (ret)
+ 		return ret;
+ 
++	load_nvme_fabrics_module();
++
+ 	ret = validate_output_format(format, &flags);
+ 	if (ret < 0) {
+ 		nvme_show_error("Invalid output format");
+-- 
+2.55.0
+

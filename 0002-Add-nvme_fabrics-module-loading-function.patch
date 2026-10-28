@@ -1,0 +1,175 @@
+From 9513cc569ab40d0d5cf8a6a69a0917c53b5cfe31 Mon Sep 17 00:00:00 2001
+From: Utkarsh Singh <utsingh@redhat.com>
+Date: Wed, 28 Oct 2026 16:42:36 +0530
+Subject: [PATCH 2/3] Add nvme_fabrics module loading function
+
+Introduce a new function to check and load the nvme_fabrics
+module when performing a connect/discover command, if it is not
+already loaded.
+
+It uses the libkmod library.
+
+Signed-off-by: Maurizio Lombardi <mlombard@redhat.com>
+(cherry picked from commit 6d68ddc4f24beacb77690e888e76abf7b4f4776b)
+
+Backport notes:
+  - Applied against the 2.x layout: upstream has since renamed
+    nvmf_discover()/nvmf_connect() to fabrics_discovery()/fabrics_connect()
+    and relocated fabrics.c to src/.
+  - Upstream's meson hunk depends on the want_libkmod feature flag, which
+    does not exist in this tree. The dependency is expressed with the same
+    structure, following this tree's existing json-c idiom.
+  - The define is spelled NVME_HAVE_LIBKMOD rather than the original
+    HAVE_LIBKMOD, matching the later upstream rename in c0bda8a5
+    ("build: use NVME_ prefix for HAVE_FOO defines"), so that a future
+    rebase drops this patch cleanly.
+
+Signed-off-by: Utkarsh Singh <utsingh@redhat.com>
+---
+ README.md         |  1 +
+ fabrics.c         | 52 +++++++++++++++++++++++++++++++++++++++++++++++
+ meson.build       | 10 ++++++++-
+ meson_options.txt |  6 ++++++
+ 4 files changed, 68 insertions(+), 1 deletion(-)
+
+diff --git a/README.md b/README.md
+index 77f4b4344..b9aaa91e9 100644
+--- a/README.md
++++ b/README.md
+@@ -26,6 +26,7 @@ script which helps to setup a build environment.
+  |---------|------------|-------|
+  | libnvme, libnvme-mi| yes | be either installed or included into the build via meson fallback feature |
+  | json-c | optional | recommended, without all plugins are disabled and json-c output format is disabled |
++ | libkmod | optional | Without it, nvme-cli won't be able to load the nvme-fabrics module when needed |
+ 
+ 
+ ### Build with meson
+diff --git a/fabrics.c b/fabrics.c
+index a53cd4b1c..215d040fa 100644
+--- a/fabrics.c
++++ b/fabrics.c
+@@ -35,6 +35,10 @@
+ #include <syslog.h>
+ #include <time.h>
+ 
++#ifdef NVME_HAVE_LIBKMOD
++#include <libkmod.h>
++#endif
++
+ #include <sys/types.h>
+ #include <linux/types.h>
+ 
+@@ -704,6 +708,50 @@ static int nvme_read_config_checked(nvme_root_t r, const char *filename)
+ 	return 0;
+ }
+ 
++static void load_nvme_fabrics_module(void)
++{
++#ifdef NVME_HAVE_LIBKMOD
++	struct kmod_ctx *ctx;
++	struct kmod_module *mod;
++	int err, state;
++	int timeout = 20; /* 2 seconds */
++
++	ctx = kmod_new(NULL, NULL);
++	if (!ctx)
++		return;
++
++	err = kmod_module_new_from_name(ctx, "nvme-fabrics", &mod);
++	if (err)
++		goto unref;
++
++	state = kmod_module_get_initstate(mod);
++	if (state != KMOD_MODULE_LIVE && state != KMOD_MODULE_BUILTIN) {
++		err = kmod_module_probe_insert_module(mod,
++			KMOD_PROBE_APPLY_BLACKLIST, NULL, NULL, NULL, NULL);
++		if (err)
++			goto mod_unref;
++
++		while (timeout--) {
++			state = kmod_module_get_initstate(mod);
++			if (state == KMOD_MODULE_LIVE)
++				goto mod_unref;
++
++			/* 100 ms */
++			usleep(100 * 1000);
++		}
++		err = -ENOENT;
++	}
++
++mod_unref:
++	kmod_module_unref(mod);
++unref:
++	kmod_unref(ctx);
++
++	if (err)
++		nvme_show_error("Couldn't load the nvme-fabrics module");
++#endif
++}
++
+ /* returns negative errno values */
+ int nvmf_discover(const char *desc, int argc, char **argv, bool connect)
+ {
+@@ -747,6 +795,8 @@ int nvmf_discover(const char *desc, int argc, char **argv, bool connect)
+ 
+ 	nvmf_default_config(&cfg);
+ 
++	load_nvme_fabrics_module();
++
+ 	ret = argconfig_parse(argc, argv, desc, opts);
+ 	if (ret)
+ 		return ret;
+@@ -1023,6 +1073,8 @@ int nvmf_connect(const char *desc, int argc, char **argv)
+ 
+ 	nvmf_default_config(&cfg);
+ 
++	load_nvme_fabrics_module();
++
+ 	ret = argconfig_parse(argc, argv, desc, opts);
+ 	if (ret)
+ 		return ret;
+diff --git a/meson.build b/meson.build
+index 063332574..b27d793a7 100644
+--- a/meson.build
++++ b/meson.build
+@@ -68,6 +68,14 @@ else
+ endif
+ conf.set('CONFIG_JSONC', json_c_dep.found(), description: 'Is json-c available?')
+ 
++# Check for libkmod availability
++if get_option('libkmod').disabled()
++    libkmod_dep = dependency('', required: false)
++else
++    libkmod_dep = dependency('libkmod', required: get_option('libkmod'))
++endif
++conf.set('NVME_HAVE_LIBKMOD', libkmod_dep.found(), description: 'Is libkmod available?')
++
+ # Set the nvme-cli version
+ conf.set('NVME_VERSION', '"' + meson.project_version() + '"')
+ 
+@@ -318,7 +326,7 @@ subdir('Documentation')
+ executable(
+   'nvme',
+   sources,
+-  dependencies: [ libnvme_dep, libnvme_mi_dep, json_c_dep ],
++  dependencies: [ libnvme_dep, libnvme_mi_dep, json_c_dep, libkmod_dep ],
+   link_args: '-ldl',
+   include_directories: incdir,
+   install: true,
+diff --git a/meson_options.txt b/meson_options.txt
+index c61dae0ff..cf27bba13 100644
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -70,3 +70,9 @@ option(
+   type : 'string',
+   description : 'override the git version string'
+ )
++option(
++  'libkmod',
++  type: 'feature',
++  value: 'auto',
++  description: 'libkmod support'
++)
+-- 
+2.55.0
+
