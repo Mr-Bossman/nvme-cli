@@ -253,6 +253,8 @@ systemd_files = [
   'nvmf-connect-nbft.service',
   'nvmf-connect.target',
   'nvmf-connect@.service',
+  'nvmf-discover.target',
+  'nvmf-discover@.service',
 ]
 
 foreach file : systemd_files

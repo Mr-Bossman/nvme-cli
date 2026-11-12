@@ -4,3 +4,15 @@ ACTION=="add", SUBSYSTEM=="nvme-subsystem", ATTR{subsystype}=="nvm", ATTR{model}
 
 # Set ctrl_loss_tmo to -1 for NetApp ONTAP NVMe/TCP
 ACTION!="remove", SUBSYSTEM=="nvme", KERNEL=="nvme*", ATTR{transport}=="tcp", ATTR{model}=="NetApp ONTAP Controller", ATTR{ctrl_loss_tmo}="-1"
+
+# A NetApp discovery controller was just added, re-connect with persistant discovery so
+# that the discovery log can be continuosly read.
+# for loop is to differentiate between a `nvme disconnect -n` and `nvme disconnect -d`
+# nvme discover will disconnect the discovery controller with `nvme disconnect -d`
+ACTION=="change", SUBSYSTEM=="nvme", ATTR{cntrltype}=="discovery", ATTR{model}=="NetApp*",\
+  ATTR{subsysnqn}!="nqn.2014-08.org.nvmexpress.discovery", \
+  ENV{NVME_TRTYPE}=="*", ENV{NVME_TRADDR}=="*", \
+  ENV{NVME_TRSVCID}=="*", ENV{NVME_HOST_TRADDR}=="*", ENV{NVME_HOST_IFACE}=="*", \
+  RUN+="/bin/bash -c \"for i in {1..50}; do \
+  [ -d $sys$devpath ] || { systemctl --no-block restart 'nvmf-discover@--persistent\t--transport\x3d$env{NVME_TRTYPE}\t--traddr\x3d$env{NVME_TRADDR}\t--trsvcid\x3d$env{NVME_TRSVCID}\t--host-traddr\x3d$env{NVME_HOST_TRADDR}\t--host-iface\x3d$env{NVME_HOST_IFACE}.service'; \
+  break; }; /bin/sleep 0.1; done;\""
