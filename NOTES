@@ -2,3 +2,7 @@ need e6ac541f6503e2bc16d51dd42c3a0e720d175710 ("argconfig: look up a given optio
 used for the -p style
 
 backport 745ada20f23d "nvme: redesign --persistent, remove --epcsd/--no-epcsd"
+f4d92a6d49acd978ef4f20773e094dea01880b74
+
+c646ac9d1831f17c6b8fa6720a6ca0c54662cd3f ("libnvme: send the discovery KATO in the connect command")
+f7265ed52a0aacf6d2ac0c24ac3bef455fe0296b ("libnvme: do not emit discovery controller settings as connect options")
