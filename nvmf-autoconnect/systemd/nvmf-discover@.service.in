@@ -1,0 +1,26 @@
+#
+# Unit file used by 71-nvmf-netapp.rules.
+#
+
+[Unit]
+Description=NVMf reconnect nvme discovery controller with persistent discovery
+DefaultDependencies=no
+After=systemd-udevd.service
+Before=local-fs-pre.target
+
+[Service]
+ProtectSystem=full
+ProtectHome=true
+ProtectHostname=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictRealtime=true
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+Type=simple
+Environment="CONNECT_ARGS=%i"
+ExecStart=/bin/sh -c "@SBINDIR@/nvme discover --context=netapp --quiet `/bin/echo -e '${CONNECT_ARGS}'`"

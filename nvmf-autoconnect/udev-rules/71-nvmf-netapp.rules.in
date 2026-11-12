@@ -11,4 +11,4 @@ ACTION=="change", SUBSYSTEM=="nvme", ATTR{cntrltype}=="discovery", ATTR{model}==
   ATTR{subsysnqn}!="nqn.2014-08.org.nvmexpress.discovery", \
   ENV{NVME_TRTYPE}=="*", ENV{NVME_TRADDR}=="*", \
   ENV{NVME_TRSVCID}=="*", ENV{NVME_HOST_TRADDR}=="*", ENV{NVME_HOST_IFACE}=="*", \
-  RUN+="/bin/bash -c \"sleep 5; [ -d $sys$devpath ] || systemctl --no-block restart 'nvmf-connect@--persistent\t--device\x3d$kernel\t--transport\x3d$env{NVME_TRTYPE}\t--traddr\x3d$env{NVME_TRADDR}\t--trsvcid\x3d$env{NVME_TRSVCID}\t--host-traddr\x3d$env{NVME_HOST_TRADDR}\t--host-iface\x3d$env{NVME_HOST_IFACE}.service'\""
+  RUN+="/bin/bash -c \"sleep 5; [ -d $sys$devpath ] || systemctl --no-block restart 'nvmf-discover@--persistent\t--device\x3d$kernel\t--transport\x3d$env{NVME_TRTYPE}\t--traddr\x3d$env{NVME_TRADDR}\t--trsvcid\x3d$env{NVME_TRSVCID}\t--host-traddr\x3d$env{NVME_HOST_TRADDR}\t--host-iface\x3d$env{NVME_HOST_IFACE}.service'\""
