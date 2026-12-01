@@ -1,0 +1,102 @@
+From 2cc99ba9f3b32a93741dd35bf577493cdfc4a461 Mon Sep 17 00:00:00 2001
+From: Jesse Taube <jtaubepe@redhat.com>
+Date: Wed, 11 Nov 2026 20:31:32 -0500
+Subject: [PATCH] netapp: udev rule to add persistent discovery
+
+All netapp discovery controllers will be re-connected with persistent
+discovery when they are added to the system.
+This is done so that the discovery log can be continuously read.
+
+To disconnect from the discovery controller,
+use `nvme disconnect -n` or `nvme disconnect-all` instead of
+`nvme disconnect -d` which will cause the udev rule to re-connect.
+
+Signed-off-by: Jesse Taube <jtaubepe@redhat.com>
+---
+ meson.build                                   |  2 ++
+ .../systemd/nvmf-discover.target.in           |  2 ++
+ .../systemd/nvmf-discover@.service.in         | 29 +++++++++++++++++++
+ .../udev-rules/71-nvmf-netapp.rules.in        | 12 ++++++++
+ 4 files changed, 45 insertions(+)
+ create mode 100644 nvmf-autoconnect/systemd/nvmf-discover.target.in
+ create mode 100644 nvmf-autoconnect/systemd/nvmf-discover@.service.in
+
+diff --git a/meson.build b/meson.build
+index 063332574..31e8a2991 100644
+--- a/meson.build
++++ b/meson.build
+@@ -253,6 +253,8 @@ systemd_files = [
+   'nvmf-connect-nbft.service',
+   'nvmf-connect.target',
+   'nvmf-connect@.service',
++  'nvmf-discover.target',
++  'nvmf-discover@.service',
+ ]
+ 
+ foreach file : systemd_files
+diff --git a/nvmf-autoconnect/systemd/nvmf-discover.target.in b/nvmf-autoconnect/systemd/nvmf-discover.target.in
+new file mode 100644
+index 000000000..2c19b3d8a
+--- /dev/null
++++ b/nvmf-autoconnect/systemd/nvmf-discover.target.in
+@@ -0,0 +1,2 @@
++[Unit]
++Description=All instances of nvmf-discover daemon
+diff --git a/nvmf-autoconnect/systemd/nvmf-discover@.service.in b/nvmf-autoconnect/systemd/nvmf-discover@.service.in
+new file mode 100644
+index 000000000..5f64d8650
+--- /dev/null
++++ b/nvmf-autoconnect/systemd/nvmf-discover@.service.in
+@@ -0,0 +1,29 @@
++#
++# Unit file used by 71-nvmf-netapp.rules.
++#
++
++[Unit]
++Description=NVMf reconnect nvme discovery controller with persistent discovery \
++Use nvmf-connect.target to stop or restart all instances of nvmf-discover daemon
++DefaultDependencies=no
++After=systemd-udevd.service
++Before=local-fs-pre.target
++PartOf=nvmf-discover.target
++Requires=nvmf-discover.target
++
++[Service]
++ProtectSystem=full
++ProtectHome=true
++ProtectHostname=true
++ProtectKernelModules=true
++ProtectKernelLogs=true
++ProtectControlGroups=true
++ProtectProc=invisible
++RestrictRealtime=true
++LockPersonality=yes
++MemoryDenyWriteExecute=yes
++RemoveIPC=yes
++RestrictAddressFamilies=AF_INET AF_INET6
++Type=simple
++Environment="CONNECT_ARGS=%i"
++ExecStart=/bin/sh -c "@SBINDIR@/nvme discover --context=netapp --quiet `/bin/echo -e '${CONNECT_ARGS}'`"
+diff --git a/nvmf-autoconnect/udev-rules/71-nvmf-netapp.rules.in b/nvmf-autoconnect/udev-rules/71-nvmf-netapp.rules.in
+index c76a3c434..71d6a1cdb 100644
+--- a/nvmf-autoconnect/udev-rules/71-nvmf-netapp.rules.in
++++ b/nvmf-autoconnect/udev-rules/71-nvmf-netapp.rules.in
+@@ -4,3 +4,15 @@ ACTION=="add", SUBSYSTEM=="nvme-subsystem", ATTR{subsystype}=="nvm", ATTR{model}
+ 
+ # Set ctrl_loss_tmo to -1 for NetApp ONTAP NVMe/TCP
+ ACTION!="remove", SUBSYSTEM=="nvme", KERNEL=="nvme*", ATTR{transport}=="tcp", ATTR{model}=="NetApp ONTAP Controller", ATTR{ctrl_loss_tmo}="-1"
++
++# A NetApp discovery controller was just added, re-connect with persistant discovery so
++# that the discovery log can be continuosly read.
++# for loop is to differentiate between a `nvme disconnect -n` and `nvme disconnect -d`
++# nvme discover will disconnect the discovery controller with `nvme disconnect -d`
++ACTION=="change", SUBSYSTEM=="nvme", ATTR{cntrltype}=="discovery", ATTR{model}=="NetApp*",\
++  ATTR{subsysnqn}!="nqn.2014-08.org.nvmexpress.discovery", \
++  ENV{NVME_TRTYPE}=="*", ENV{NVME_TRADDR}=="*", \
++  ENV{NVME_TRSVCID}=="*", ENV{NVME_HOST_TRADDR}=="*", ENV{NVME_HOST_IFACE}=="*", \
++  RUN+="/bin/bash -c \"for i in {1..50}; do \
++  [ -d $sys$devpath ] || { systemctl --no-block restart 'nvmf-discover@--persistent\t--transport\x3d$env{NVME_TRTYPE}\t--traddr\x3d$env{NVME_TRADDR}\t--trsvcid\x3d$env{NVME_TRSVCID}\t--host-traddr\x3d$env{NVME_HOST_TRADDR}\t--host-iface\x3d$env{NVME_HOST_IFACE}.service'; \
++  break; }; /bin/sleep 0.1; done;\""
+-- 
+2.56.1
+

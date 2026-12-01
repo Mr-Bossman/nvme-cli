@@ -5,7 +5,7 @@
 
 Name:           nvme-cli
 Version:        2.16
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        NVMe management command line interface
 
 License:        GPL-2.0-only
@@ -17,6 +17,7 @@ Source2:        99-nvme-nbft-no-ignore-carrier.conf
 Patch1:         0001-Backport-resv-plugin-size-the-resv-report-from-the-r.patch
 Patch2:         0002-Add-nvme_fabrics-module-loading-function.patch
 Patch3:         0003-fabrics-load-fabrics-module-after-parsing-args.patch
+Patch4:         0004-netapp-udev-rule-to-add-persistent-discovery.patch
 
 BuildRequires:  meson >= 0.53
 BuildRequires:  gcc gcc-c++
@@ -77,6 +78,8 @@ rm -rf %{buildroot}%{_pkgdocdir}/nvme
 %{_unitdir}/nvmf-autoconnect.service
 %{_unitdir}/nvmf-connect.target
 %{_unitdir}/nvmf-connect@.service
+%{_unitdir}/nvmf-discover.target
+%{_unitdir}/nvmf-discover@.service
 %{_unitdir}/nvmf-connect-nbft.service
 %{_udevrulesdir}/65-persistent-net-nbft.rules
 %{_udevrulesdir}/70-nvmf-autoconnect.rules
@@ -93,6 +96,7 @@ rm -rf %{buildroot}%{_pkgdocdir}/nvme
 %systemd_post nvmefc-boot-connections.service
 %systemd_post nvmf-autoconnect.service
 %systemd_post nvmf-connect@.service
+%systemd_post nvmf-discover@.service
 %systemd_post nvmf-connect-nbft.service
 if [ $1 -eq 1 ] || [ $1 -eq 2 ]; then
     # apply udev and systemd changes that we did
@@ -105,12 +109,14 @@ fi
 %systemd_preun nvmefc-boot-connections.service
 %systemd_preun nvmf-autoconnect.service
 %systemd_preun nvmf-connect@.service
+%systemd_preun nvmf-discover@.service
 %systemd_preun nvmf-connect-nbft.service
 
 %postun
 %systemd_postun nvmefc-boot-connections.service
 %systemd_postun nvmf-autoconnect.service
 %systemd_postun nvmf-connect@.service
+%systemd_postun nvmf-discover@.service
 %systemd_postun nvmf-connect-nbft.service
 
 %changelog
